@@ -1,79 +1,173 @@
-
 <!DOCTYPE html>
 <html lang="it">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>PostureMonitor</title>
+    <title>PostureMonitor - Dashboard</title>
+    <!-- Inclusione di Chart.js per i grafici in tempo reale -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
-
         * {
             box-sizing: border-box;
         }
 
         body {
-            font-family: Arial, sans-serif;
-            background: #101827;
-            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f172a;
+            color: #f8fafc;
             margin: 0;
             padding: 30px 15px;
         }
 
         .container {
-            max-width: 850px;
+            max-width: 1000px;
             margin: auto;
         }
 
         h1 {
             text-align: center;
             color: #38bdf8;
+            margin-bottom: 5px;
         }
 
         .subtitle {
             text-align: center;
             color: #94a3b8;
+            margin-top: 0;
+            margin-bottom: 30px;
         }
 
-        .card {
-            background: #1e293b;
-            padding: 25px;
-            margin-top: 25px;
-            border-radius: 15px;
-            text-align: center;
-        }
-
-        .status {
-            font-size: 32px;
-            font-weight: bold;
-            padding: 20px;
-        }
-
-        .values {
+        .grid-dashboard {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 20px;
         }
 
-        .value {
-            background: #334155;
+        @media (max-width: 768px) {
+            .grid-dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: #1e293b;
             padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            margin-bottom: 20px;
+        }
+
+        .card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .card h2 {
+            margin-top: 0;
+            font-size: 1.25rem;
+            color: #e2e8f0;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 10px;
+        }
+
+        .status {
+            font-size: 36px;
+            font-weight: 800;
+            padding: 10px 0;
+            text-align: center;
+            letter-spacing: -0.5px;
+        }
+
+        #description {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.95rem;
+        }
+
+        .values {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .value {
+            background: #0f172a;
+            padding: 20px;
             border-radius: 12px;
+            text-align: center;
+            border: 1px solid #334155;
+        }
+
+        .value h3 {
+            margin: 0 0 10px 0;
+            font-size: 0.9rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
         }
 
         .number {
-            font-size: 35px;
+            font-size: 32px;
+            font-weight: 700;
             color: #38bdf8;
         }
 
-        .connection {
-            color: #94a3b8;
-            text-align: center;
-            margin-top: 25px;
+        /* Tabella Storico */
+        .table-container {
+            max-height: 300px;
+            overflow-y: auto;
+            border-radius: 8px;
+            border: 1px solid #334155;
         }
 
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #334155;
+        }
+
+        th {
+            background: #0f172a;
+            color: #cbd5e1;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        tr:hover {
+            background: rgba(51, 65, 85, 0.4);
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .badge-corretta { background: rgba(74, 222, 128, 0.15); color: #4ade80; }
+        .badge-scorretta { background: rgba(248, 113, 113, 0.15); color: #f87171; }
+        .badge-osservazione { background: rgba(250, 204, 21, 0.15); color: #facc15; }
+
+        .connection {
+            text-align: center;
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-top: 15px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 220px;
+            width: 100%;
+        }
     </style>
 </head>
 
@@ -82,127 +176,202 @@
 <div class="container">
 
     <h1>PostureMonitor</h1>
+    <p class="subtitle">Sistema Intelligente di Monitoraggio Posturale in Tempo Reale</p>
 
-    <p class="subtitle">
-        Intelligent Posture Monitoring System
-    </p>
-
-    <div class="card">
-
-        <h2>Stato della postura</h2>
-
-        <div id="status" class="status">
-            In attesa...
+    <div class="grid-dashboard">
+        <!-- Card Stato Attuale -->
+        <div class="card">
+            <h2>Stato Postura Attuale</h2>
+            <div id="status" class="status">In attesa...</div>
+            <p id="description">In attesa dei dati dall'ESP32...</p>
         </div>
 
-        <p id="description">
-            In attesa dei dati ESP32
-        </p>
-
-    </div>
-
-    <div class="card">
-
-        <h2>Misurazioni in tempo reale</h2>
-
-        <div class="values">
-
-            <div class="value">
-
-                <h3>Pitch</h3>
-
-                <div id="pitch" class="number">
-                    --
+        <!-- Card Valori in Tempo Reale -->
+        <div class="card">
+            <h2>Angoli Orientamento</h2>
+            <div class="values" style="margin-top: 15px;">
+                <div class="value">
+                    <h3>Pitch</h3>
+                    <div id="pitch" class="number">--</div>
                 </div>
-
-            </div>
-
-            <div class="value">
-
-                <h3>Roll</h3>
-
-                <div id="roll" class="number">
-                    --
+                <div class="value">
+                    <h3>Roll</h3>
+                    <div id="roll" class="number">--</div>
                 </div>
-
             </div>
-
         </div>
 
+        <!-- Card Grafico Pitch & Roll -->
+        <div class="card full-width">
+            <h2>Andamento Storico (Pitch & Roll)</h2>
+            <div class="chart-container">
+                <canvas id="postureChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Card Tabella Storico -->
+        <div class="card full-width">
+            <h2>Ultime Misurazioni Registrate</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Orario</th>
+                            <th>Device ID</th>
+                            <th>Pitch</th>
+                            <th>Roll</th>
+                            <th>Stato</th>
+                        </tr>
+                    </thead>
+                    <tbody id="storico-tbody">
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: #94a3b8;">Caricamento storico...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 
-    <p id="connection" class="connection">
-        Connessione al server...
-    </p>
+    <p id="connection" class="connection">Connessione al server...</p>
 
 </div>
 
 <script>
-
-async function aggiornaDashboard() {
-
-    try {
-
-        const response = await fetch("/api/stato");
-
-        if (!response.ok) {
-            throw new Error("Errore server");
+    // Configurazione del Grafico con Chart.js
+    const ctx = document.getElementById('postureChart').getContext('2d');
+    const postureChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [
+                {
+                    label: 'Pitch (°)',
+                    data: [],
+                    borderColor: '#38bdf8',
+                    backgroundColor: 'rgba(56, 189, 248, 0.1)',
+                    borderWidth: 2,
+                    tension: 0.3,
+                    fill: true
+                },
+                {
+                    label: 'Roll (°)',
+                    data: [],
+                    borderColor: '#c084fc',
+                    backgroundColor: 'rgba(192, 132, 252, 0.1)',
+                    borderWidth: 2,
+                    tension: 0.3,
+                    fill: true
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    grid: { color: '#334155' },
+                    ticks: { color: '#94a3b8', maxTicksLimit: 8 }
+                },
+                y: {
+                    grid: { color: '#334155' },
+                    ticks: { color: '#94a3b8' }
+                }
+            },
+            plugins: {
+                legend: { labels: { color: '#f8fafc' } }
+            }
         }
+    });
 
-        const dati = await response.json();
+    // Funzione principale di aggiornamento dashboard
+    async function aggiornaDashboard() {
+        try {
+            // 1. Recupero Stato Attuale
+            const resStato = await fetch("/api/stato");
+            if (!resStato.ok) throw new Error("Errore API stato");
+            const datiStato = await resStato.json();
 
-        const status = document.getElementById("status");
+            const statusEl = document.getElementById("status");
+            statusEl.textContent = datiStato.postura || "Sconosciuto";
 
-        status.textContent = dati.postura;
+            // Colori di stato
+            if (datiStato.postura === "Corretta") {
+                statusEl.style.color = "#4ade80";
+            } else if (datiStato.postura === "Scorretta") {
+                statusEl.style.color = "#f87171";
+            } else if (datiStato.postura === "In osservazione") {
+                statusEl.style.color = "#facc15";
+            } else {
+                statusEl.style.color = "white";
+            }
 
-    if (dati.postura === "Corretta") {
+            document.getElementById("description").textContent = datiStato.descrizione || "";
+            document.getElementById("pitch").textContent = datiStato.pitch !== undefined ? datiStato.pitch.toFixed(2) + "°" : "--";
+            document.getElementById("roll").textContent = datiStato.roll !== undefined ? datiStato.roll.toFixed(2) + "°" : "--";
 
-        status.style.color = "#4ade80";
+            // 2. Recupero Storico per Tabella e Grafico
+            const resStorico = await fetch("/api/storico");
+            if (!resStorico.ok) throw new Error("Errore API storico");
+            const storico = await resStorico.json();
 
-    } else if (dati.postura === "Scorretta") {
+            if (Array.isArray(storico) && storico.length > 0) {
+                const storicoOrdinato = [...storico].reverse();
 
-        status.style.color = "#f87171";
+                const labels = [];
+                const pitchData = [];
+                const rollData = [];
 
-    } else if (dati.postura === "In osservazione") {
+                let tbodyContent = "";
 
-        status.style.color = "#facc15";
+                storico.slice(0, 20).forEach(item => {
+                    let timeStr = item.timestamp ? new Date(item.timestamp).toLocaleTimeString() : "--:--:--";
+                    let badgeClass = "badge-corretta";
+                    if (item.postura === "Scorretta") badgeClass = "badge-scorretta";
+                    else if (item.postura === "In osservazione") badgeClass = "badge-osservazione";
 
-    } else {
+                    tbodyContent += `
+                        <tr>
+                            <td>${timeStr}</td>
+                            <td>${item.device_id || 'ESP32'}</td>
+                            <td>${item.pitch !== undefined ? item.pitch.toFixed(2) + '°' : '--'}</td>
+                            <td>${item.roll !== undefined ? item.roll.toFixed(2) + '°' : '--'}</td>
+                            <td><span class="badge ${badgeClass}">${item.postura || 'N/D'}</span></td>
+                        </tr>
+                    `;
+                });
 
-        status.style.color = "white";
+                document.getElementById("storico-tbody").innerHTML = tbodyContent;
 
+                storicoOrdinato.forEach(item => {
+                    let tLabel = item.timestamp ? new Date(item.timestamp).toLocaleTimeString() : "";
+                    labels.push(tLabel);
+                    pitchData.push(item.pitch);
+                    rollData.push(item.roll);
+                });
+
+                postureChart.data.labels = labels;
+                postureChart.data.datasets[0].data = pitchData;
+                postureChart.data.datasets[1].data = rollData;
+                postureChart.update('none');
+            }
+
+            document.getElementById("connection").textContent = "Server connesso (Aggiornato in tempo reale)";
+            document.getElementById("connection").style.color = "#4ade80";
+
+        } catch (error) {
+            console.error(error);
+            document.getElementById("connection").textContent = "Server non raggiungibile o errore di connessione...";
+            document.getElementById("connection").style.color = "#f87171";
+        }
     }
 
-        document.getElementById("description").textContent =
-            dati.descrizione || "";
-
-        document.getElementById("pitch").textContent =
-            dati.pitch !== undefined
-                ? dati.pitch.toFixed(2) + "°"
-                : "--";
-
-        document.getElementById("roll").textContent =
-            dati.roll !== undefined
-                ? dati.roll.toFixed(2) + "°"
-                : "--";
-
-        document.getElementById("connection").textContent =
-            "Server connesso";
-
-    } catch (error) {
-
-        document.getElementById("connection").textContent =
-            "Server non raggiungibile";
-
-    }
-
-}
-
-setInterval(aggiornaDashboard, 1000);
-
-aggiornaDashboard();
-
+    // Avvio ciclo di aggiornamento ogni 1 secondo
+    setInterval(aggiornaDashboard, 1000);
+    aggiornaDashboard();
 </script>
 
 </body>
 </html>
+
+```
