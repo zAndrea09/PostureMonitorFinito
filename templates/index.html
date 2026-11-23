@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PostureMonitor</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #101827;
+            color: white;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #38bdf8;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #94a3b8;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 25px;
+            margin-top: 25px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .status {
+            font-size: 32px;
+            font-weight: bold;
+            padding: 20px;
+        }
+
+        .values {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .value {
+            background: #334155;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        .number {
+            font-size: 35px;
+            color: #38bdf8;
+        }
+
+        .connection {
+            color: #94a3b8;
+            text-align: center;
+            margin-top: 25px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>PostureMonitor</h1>
+
+    <p class="subtitle">
+        Intelligent Posture Monitoring System
+    </p>
+
+    <div class="card">
+
+        <h2>Stato della postura</h2>
+
+        <div id="status" class="status">
+            In attesa...
+        </div>
+
+        <p id="description">
+            In attesa dei dati ESP32
+        </p>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Misurazioni in tempo reale</h2>
+
+        <div class="values">
+
+            <div class="value">
+
+                <h3>Pitch</h3>
+
+                <div id="pitch" class="number">
+                    --
+                </div>
+
+            </div>
+
+            <div class="value">
+
+                <h3>Roll</h3>
+
+                <div id="roll" class="number">
+                    --
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <p id="connection" class="connection">
+        Connessione al server...
+    </p>
+
+</div>
+
+<script>
+
+async function aggiornaDashboard() {
+
+    try {
+
+        const response = await fetch("/api/stato");
+
+        if (!response.ok) {
+            throw new Error("Errore server");
+        }
+
+        const dati = await response.json();
+
+        const status = document.getElementById("status");
+
+        status.textContent = dati.postura;
+
+    if (dati.postura === "Corretta") {
+
+        status.style.color = "#4ade80";
+
+    } else if (dati.postura === "Scorretta") {
+
+        status.style.color = "#f87171";
+
+    } else if (dati.postura === "In osservazione") {
+
+        status.style.color = "#facc15";
+
+    } else {
+
+        status.style.color = "white";
+
+    }
+
+        document.getElementById("description").textContent =
+            dati.descrizione || "";
+
+        document.getElementById("pitch").textContent =
+            dati.pitch !== undefined
+                ? dati.pitch.toFixed(2) + "°"
+                : "--";
+
+        document.getElementById("roll").textContent =
+            dati.roll !== undefined
+                ? dati.roll.toFixed(2) + "°"
+                : "--";
+
+        document.getElementById("connection").textContent =
+            "Server connesso";
+
+    } catch (error) {
+
+        document.getElementById("connection").textContent =
+            "Server non raggiungibile";
+
+    }
+
+}
+
+setInterval(aggiornaDashboard, 1000);
+
+aggiornaDashboard();
+
+</script>
+
+</body>
+</html>
