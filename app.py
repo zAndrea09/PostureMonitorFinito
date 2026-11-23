@@ -14,24 +14,18 @@ import os
 app = Flask(__name__)
 
 # ==================================================
-# 2. CONFIGURAZIONE DATABASE
+# 2. DATABASE SQLITE TEMPORANEO
 # ==================================================
 
-BASE_DIR = Path(__file__).resolve().parent
-
-DATABASE_DIR = BASE_DIR.parent / "DATABASE"
-DATABASE_DIR.mkdir(parents=True, exist_ok=True)
-
-DATABASE_PATH = DATABASE_DIR / "posture.db"
+DATABASE_PATH = Path("/tmp/posture.db")
 
 app.config["SQLALCHEMY_DATABASE_URI"] = (
-    "sqlite:///" + DATABASE_PATH.as_posix()
+    "sqlite:///" + str(DATABASE_PATH)
 )
 
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db = SQLAlchemy(app)
-
 
 # ==================================================
 # 3. MODELLO DATABASE
@@ -39,35 +33,19 @@ db = SQLAlchemy(app)
 
 class Postura(db.Model):
 
-    id = db.Column(
-        db.Integer,
-        primary_key=True
-    )
+    id = db.Column(db.Integer, primary_key=True)
 
     device_id = db.Column(
-        db.String(50),
-        nullable=False,
-        index=True
+        db.String(50), nullable=False, index=True
     )
 
-    pitch = db.Column(
-        db.Float,
-        nullable=False
-    )
+    pitch = db.Column(db.Float, nullable=False)
+    roll = db.Column(db.Float, nullable=False)
 
-    roll = db.Column(
-        db.Float,
-        nullable=False
-    )
-
-    stato = db.Column(
-        db.String(30),
-        nullable=False
-    )
+    stato = db.Column(db.String(30), nullable=False)
 
     descrizione = db.Column(
-        db.String(200),
-        nullable=False
+        db.String(200), nullable=False
     )
 
     timestamp = db.Column(
@@ -77,23 +55,25 @@ class Postura(db.Model):
     )
 
 
+# CREAZIONE AUTOMATICA TABELLE ANCHE CON GUNICORN
+
+with app.app_context():
+    db.create_all()
+
 # ==================================================
-# 4. CONFIGURAZIONE ANALISI POSTURA
+# 4. CONFIGURAZIONE POSTURA
 # ==================================================
 
 SOGLIA_PITCH = 10
 SOGLIA_ROLL = 10
 
 TEMPO_POSTURA_SCORRETTA = 5
-
 TIMEOUT_SENSORE = 3
 
-# Memoria temporanea dei dispositivi
 monitor_dispositivi = {}
 
-
 # ==================================================
-# 5. FUNZIONE ANALISI POSTURA
+# 5. ANALISI POSTURA
 # ==================================================
 
 def analizza_postura(device_id, pitch, roll):
@@ -113,7 +93,6 @@ def analizza_postura(device_id, pitch, roll):
         }
     )
 
-    # Controllo interruzione sensore
     if adesso - dispositivo["ultimo_dato"] > TIMEOUT_SENSORE:
         dispositivo["inizio_scorr"] = None
 
@@ -126,30 +105,23 @@ def analizza_postura(device_id, pitch, roll):
         if dispositivo["inizio_scorr"] is None:
             dispositivo["inizio_scorr"] = adesso
 
-        durata = (
-            adesso - dispositivo["inizio_scorr"]
-        )
+        durata = adesso - dispositivo["inizio_scorr"]
 
         if durata >= TEMPO_POSTURA_SCORRETTA:
 
             stato = "Scorretta"
 
             if abs(pitch) > SOGLIA_PITCH:
-                descrizione = (
-                    "Possibile inclinazione in avanti o indietro"
-                )
+                descrizione = "Possibile inclinazione in avanti o indietro"
             else:
-                descrizione = (
-                    "Possibile inclinazione laterale"
-                )
+                descrizione = "Possibile inclinazione laterale"
 
         else:
 
             stato = "In osservazione"
 
             descrizione = (
-                "Inclinazione fuori soglia. "
-                "Verifica in corso..."
+                "Inclinazione fuori soglia. Verifica in corso..."
             )
 
     else:
@@ -158,9 +130,7 @@ def analizza_postura(device_id, pitch, roll):
 
         stato = "Corretta"
 
-        descrizione = (
-            "Postura nella zona di riferimento"
-        )
+        descrizione = "Postura nella zona di riferimento"
 
     monitor_dispositivi[device_id] = dispositivo
 
@@ -172,7 +142,7 @@ def analizza_postura(device_id, pitch, roll):
 
 
 # ==================================================
-# 6. API RICEZIONE DATI ESP32
+# 6. RICEZIONE DATI ESP32
 # ==================================================
 
 @app.route("/api/postura", methods=["POST"])
@@ -181,7 +151,6 @@ def ricevi_dati():
     dati = request.get_json(silent=True)
 
     if not isinstance(dati, dict):
-
         return jsonify({
             "success": False,
             "errore": "JSON non valido"
@@ -197,13 +166,13 @@ def ricevi_dati():
         )[:50]
 
         if not device_id.strip():
-            raise ValueError("Device ID non valido")
+            raise ValueError()
 
         if not math.isfinite(pitch) or not math.isfinite(roll):
-            raise ValueError("Valori non validi")
+            raise ValueError()
 
         if abs(pitch) > 180 or abs(roll) > 180:
-            raise ValueError("Angoli fuori intervallo")
+            raise ValueError()
 
     except (KeyError, TypeError, ValueError):
 
@@ -212,14 +181,10 @@ def ricevi_dati():
             "errore": "Dati mancanti o non validi"
         }), 400
 
-    # Analisi
     risultato = analizza_postura(
-        device_id,
-        pitch,
-        roll
+        device_id, pitch, roll
     )
 
-    # Salvataggio database
     record = Postura(
         device_id=device_id,
         pitch=pitch,
@@ -245,26 +210,18 @@ def ricevi_dati():
         }), 500
 
     return jsonify({
-
         "success": True,
-
         "device_id": device_id,
-
         "pitch": pitch,
-
         "roll": roll,
-
         "postura": risultato["stato"],
-
         "descrizione": risultato["descrizione"],
-
         "durata": risultato["durata"]
-
     }), 200
 
 
 # ==================================================
-# 7. API ULTIMO STATO
+# 7. ULTIMO STATO
 # ==================================================
 
 @app.route("/api/stato", methods=["GET"])
@@ -277,18 +234,12 @@ def ultimo_stato():
     if record is None:
 
         return jsonify({
-
             "postura": "In attesa",
-
             "descrizione": "Nessun dato ricevuto",
-
             "pitch": None,
-
             "roll": None
-
         })
 
-    # Controllo se il dispositivo sta ancora trasmettendo
     dispositivo = monitor_dispositivi.get(
         record.device_id
     )
@@ -299,38 +250,25 @@ def ultimo_stato():
     ):
 
         return jsonify({
-
             "postura": "In attesa",
-
             "descrizione": "Sensore non raggiungibile",
-
             "pitch": record.pitch,
-
             "roll": record.roll,
-
             "timestamp": record.timestamp.isoformat()
-
         })
 
     return jsonify({
-
         "device_id": record.device_id,
-
         "pitch": record.pitch,
-
         "roll": record.roll,
-
         "postura": record.stato,
-
         "descrizione": record.descrizione,
-
         "timestamp": record.timestamp.isoformat()
-
     })
 
 
 # ==================================================
-# 8. API STORICO MISURAZIONI
+# 8. STORICO ULTIME 100 MISURAZIONI
 # ==================================================
 
 @app.route("/api/storico", methods=["GET"])
@@ -345,48 +283,35 @@ def storico():
     for record in records:
 
         risultati.append({
-
             "id": record.id,
-
             "device_id": record.device_id,
-
             "pitch": record.pitch,
-
             "roll": record.roll,
-
             "stato": record.stato,
-
             "descrizione": record.descrizione,
-
             "timestamp": record.timestamp.isoformat()
-
         })
 
     return jsonify(risultati)
 
 
 # ==================================================
-# 9. API VERIFICA SERVER
+# 9. VERIFICA SERVER
 # ==================================================
 
 @app.route("/api/health", methods=["GET"])
 def health():
 
     return jsonify({
-
         "server": "online",
-
         "progetto": "PostureMonitorFinito",
-
         "database": "SQLite",
-
         "stato": "Operativo"
-
     })
 
 
 # ==================================================
-# 10. DASHBOARD WEB
+# 10. DASHBOARD
 # ==================================================
 
 @app.route("/")
@@ -396,13 +321,10 @@ def home():
 
 
 # ==================================================
-# 11. AVVIO SERVER
+# 11. AVVIO LOCALE
 # ==================================================
 
 if __name__ == "__main__":
-
-    with app.app_context():
-        db.create_all()
 
     port = int(os.environ.get("PORT", 5000))
 
