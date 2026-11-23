@@ -266,10 +266,10 @@
 
     <!-- Menu di Navigazione -->
     <div class="nav-tabs">
-        <button class="tab-btn active" onclick="switchTab('dashboard')">Dashboard</button>
-        <button class="tab-btn" onclick="switchTab('grafici')">Grafici</button>
-        <button class="tab-btn" onclick="switchTab('storico')">Storico</button>
-        <button class="tab-btn" onclick="switchTab('ai')">Assistente AI</button>
+        <button class="tab-btn active" onclick="switchTab('dashboard', event)">Dashboard</button>
+        <button class="tab-btn" onclick="switchTab('grafici', event)">Grafici</button>
+        <button class="tab-btn" onclick="switchTab('storico', event)">Storico</button>
+        <button class="tab-btn" onclick="switchTab('ai', event)">Assistente AI</button>
     </div>
 
     <!-- SEZIONE 1: DASHBOARD -->
@@ -349,13 +349,23 @@
 </div>
 
 <script>
+    let currentTab = 'dashboard';
+
     // Funzione per cambiare tab del menu
-    function switchTab(tabId) {
+    function switchTab(tabId, event) {
         document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
         document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
         
         document.getElementById(tabId).classList.add('active');
-        event.currentTarget.classList.add('active');
+        if (event && event.currentTarget) {
+            event.currentTarget.classList.add('active');
+        }
+        currentTab = tabId;
+
+        // Se l'utente apre Grafici o Storico, aggiorniamo subito i dati relativi
+        if (tabId === 'grafici' || tabId === 'storico') {
+            aggiornaStoricoEGrafici();
+        }
     }
 
     // Configurazione Chart.js (Tema chiaro)
@@ -404,10 +414,9 @@
         }
     });
 
-    // Aggiornamento dati dal server
-    async function aggiornaDashboard() {
+    // 1. Chiamata rapida solo per lo stato corrente (leggera, eseguita ogni 2 secondi)
+    async function aggiornaStato() {
         try {
-            // Stato
             const resStato = await fetch("/api/stato");
             if (!resStato.ok) throw new Error();
             const datiStato = await resStato.json();
@@ -429,7 +438,15 @@
             document.getElementById("pitch").textContent = datiStato.pitch !== undefined ? datiStato.pitch.toFixed(2) + "°" : "--";
             document.getElementById("roll").textContent = datiStato.roll !== undefined ? datiStato.roll.toFixed(2) + "°" : "--";
 
-            // Storico
+            document.getElementById("connection").textContent = "Connesso al server (Aggiornamento in tempo reale)";
+        } catch (error) {
+            document.getElementById("connection").textContent = "Impossibile connettersi al server.";
+        }
+    }
+
+    // 2. Chiamata più pesante per storico e grafici (eseguita solo se si è nella tab o ogni 10 secondi)
+    async function aggiornaStoricoEGrafici() {
+        try {
             const resStorico = await fetch("/api/storico");
             if (!resStorico.ok) throw new Error();
             const storico = await resStorico.json();
@@ -469,17 +486,14 @@
                 postureChart.data.labels = labels;
                 postureChart.data.datasets[0].data = pitchData;
                 postureChart.data.datasets[1].data = rollData;
-                postureChart.update('none');
+                postureChart.update('none'); // Aggiornamento istantaneo senza animazioni pesanti
             }
-
-            document.getElementById("connection").textContent = "Connesso al server (Aggiornamento in tempo reale)";
-
         } catch (error) {
-            document.getElementById("connection").textContent = "Impossibile connettersi al server.";
+            console.error("Errore nel recupero dello storico:", error);
         }
     }
 
-    // Funzione simulata per l'AI (da collegare a un endpoint backend se desiderato)
+    // Funzione simulata per l'AI
     function chiediAI() {
         const input = document.getElementById("ai-query").value;
         const output = document.getElementById("ai-output");
@@ -488,13 +502,21 @@
         output.textContent = "Analisi in corso da parte dell'assistente...";
         
         setTimeout(() => {
-            // Risposta di esempio basata sulla domanda o sullo stato corrente
             output.innerHTML = `<strong>Risposta AI:</strong> Analizzando i tuoi dati recenti, ti consiglio di fare attenzione alla posizione delle spalle. La domanda ricevuta è stata: <em>"${input}"</em>.`;
         }, 800);
     }
 
-    setInterval(aggiornaDashboard, 1000);
-    aggiornaDashboard();
+    // Loop principali ottimizzati
+    setInterval(aggiornaStato, 2000); // Stato leggero ogni 2 secondi
+    setInterval(() => {
+        if (currentTab === 'grafici' || currentTab === 'storico') {
+            aggiornaStoricoEGrafici();
+        }
+    }, 5000); // Storico/Grafici ogni 5 secondi solo se visibili
+
+    // Primo avvio
+    aggiornaStato();
+    aggiornaStoricoEGrafici();
 </script>
 
 </body>
