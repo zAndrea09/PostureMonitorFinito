@@ -1,466 +1,410 @@
-<!DOCTYPE html><html lang="it"><head>
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PostureMonitor - Dashboard</title><script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-<style>
-    :root {
-        --bg-color: #f8fafc;
-        --card-bg: #ffffff;
-        --text-main: #1e293b;
-        --text-muted: #64748b;
-        --primary: #0284c7;
-        --primary-light: #e0f2fe;
-        --border-color: #e2e8f0;
-        --success: #16a34a;
-        --danger: #dc2626;
-        --warning: #ca8a04;
-    }
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
-    * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-    }
+    <title>PostureMonitor - Dashboard</title>
 
-    body {
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
-            Roboto, Helvetica, Arial, sans-serif;
-        background: var(--bg-color);
-        color: var(--text-main);
-        padding: 20px;
-    }
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-    .container {
-        max-width: 900px;
-        margin: auto;
-    }
+    <style>
 
-    header {
-        text-align: center;
-        margin-bottom: 25px;
-    }
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #0284c7;
+            --primary-light: #e0f2fe;
+            --border-color: #e2e8f0;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --warning: #ca8a04;
+        }
 
-    h1 {
-        color: var(--primary);
-        font-size: 1.8rem;
-        margin-bottom: 5px;
-    }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-    .subtitle {
-        color: var(--text-muted);
-        font-size: 0.95rem;
-    }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont,
+                "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-main);
+            padding: 20px;
+        }
 
-    .nav-tabs {
-        display: flex;
-        justify-content: center;
-        gap: 10px;
-        margin-bottom: 25px;
-        border-bottom: 2px solid var(--border-color);
-        padding-bottom: 10px;
-        flex-wrap: wrap;
-    }
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
 
-    .tab-btn {
-        background: transparent;
-        border: none;
-        padding: 8px 16px;
-        font-size: 0.95rem;
-        font-weight: 600;
-        color: var(--text-muted);
-        cursor: pointer;
-        border-radius: 6px;
-        transition: all 0.2s ease;
-    }
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
 
-    .tab-btn:hover {
-        color: var(--primary);
-        background: var(--primary-light);
-    }
+        h1 {
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
 
-    .tab-btn.active {
-        background: var(--primary);
-        color: white;
-    }
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
 
-    .tab-content {
-        display: none;
-    }
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+            flex-wrap: wrap;
+        }
 
-    .tab-content.active {
-        display: block;
-    }
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 8px 16px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
 
-    .card {
-        background: var(--card-bg);
-        padding: 20px;
-        border-radius: 12px;
-        border: 1px solid var(--border-color);
-        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-        margin-bottom: 20px;
-    }
+        .tab-btn:hover {
+            color: var(--primary);
+            background: var(--primary-light);
+        }
 
-    .card h2 {
-        font-size: 1.1rem;
-        color: var(--text-main);
-        margin-bottom: 15px;
-        border-bottom: 1px solid var(--border-color);
-        padding-bottom: 8px;
-    }
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+        }
 
-    .status-box {
-        text-align: center;
-        padding: 15px;
-        font-size: 1.8rem;
-        font-weight: 700;
-    }
+        .tab-content {
+            display: none;
+        }
 
-    .description {
-        text-align: center;
-        color: var(--text-muted);
-        font-size: 0.9rem;
-        margin-top: 5px;
-    }
+        .tab-content.active {
+            display: block;
+        }
 
-    .values-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 15px;
-    }
+        .card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
 
-    .value-card {
-        background: var(--bg-color);
-        padding: 15px;
-        border-radius: 8px;
-        text-align: center;
-        border: 1px solid var(--border-color);
-    }
+        .card h2 {
+            font-size: 1.1rem;
+            color: var(--text-main);
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
 
-    .value-card h3 {
-        font-size: 0.85rem;
-        color: var(--text-muted);
-        text-transform: uppercase;
-        margin-bottom: 5px;
-    }
+        .status-box {
+            text-align: center;
+            padding: 15px;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
 
-    .number {
-        font-size: 1.5rem;
-        font-weight: 700;
-        color: var(--primary);
-    }
-
-    .table-container {
-        max-height: 350px;
-        overflow-y: auto;
-        border: 1px solid var(--border-color);
-        border-radius: 8px;
-    }
-
-    table {
-        width: 100%;
-        border-collapse: collapse;
-        text-align: left;
-        font-size: 0.9rem;
-    }
-
-    th, td {
-        padding: 10px 12px;
-        border-bottom: 1px solid var(--border-color);
-    }
-
-    th {
-        background: var(--bg-color);
-        color: var(--text-main);
-        position: sticky;
-        top: 0;
-    }
-
-    .badge {
-        padding: 3px 8px;
-        border-radius: 4px;
-        font-size: 0.75rem;
-        font-weight: 600;
-    }
-
-    .badge-corretta {
-        background: #dcfce7;
-        color: var(--success);
-    }
-
-    .badge-scorretta {
-        background: #fee2e2;
-        color: var(--danger);
-    }
-
-    .badge-osservazione {
-        background: #fef9c3;
-        color: var(--warning);
-    }
-
-    .ai-chat-box {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-    }
-
-    .ai-input-group {
-        display: flex;
-        gap: 10px;
-    }
-
-    .ai-input {
-        flex: 1;
-        padding: 10px;
-        border: 1px solid var(--border-color);
-        border-radius: 6px;
-        font-size: 0.95rem;
-        outline: none;
-    }
-
-    .ai-input:focus {
-        border-color: var(--primary);
-    }
-
-    .ai-btn {
-        background: var(--primary);
-        color: white;
-        border: none;
-        padding: 10px 20px;
-        font-weight: 600;
-        border-radius: 6px;
-        cursor: pointer;
-    }
-
-    .ai-btn:hover {
-        opacity: 0.9;
-    }
-
-    .notification-btn {
-        background: var(--primary);
-        color: white;
-        border: none;
-        padding: 11px 20px;
-        font-weight: 600;
-        border-radius: 8px;
-        cursor: pointer;
-        margin-top: 15px;
-    }
-
-    .notification-btn:hover {
-        opacity: 0.9;
-    }
-
-    .notification-status {
-        text-align: center;
-        color: var(--text-muted);
-        font-size: 0.85rem;
-        margin-top: 8px;
-    }
-
-    .ai-response {
-        background: var(--bg-color);
-        padding: 15px;
-        border-radius: 8px;
-        border: 1px solid var(--border-color);
-        min-height: 100px;
-        font-size: 0.95rem;
-        color: var(--text-main);
-    }
-
-    .connection-status {
-        text-align: center;
-        font-size: 0.8rem;
-        color: var(--text-muted);
-        margin-top: 20px;
-    }
-
-    .chart-container {
-        position: relative;
-        height: 250px;
-        width: 100%;
-    }
-
-    @media (max-width: 500px) {
-        .ai-input-group {
-            flex-direction: column;
+        .description {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 5px;
         }
 
         .values-grid {
+            display: grid;
             grid-template-columns: 1fr 1fr;
+            gap: 15px;
         }
-    }
-</style>
 
-</head><body><div class="container"><header>
-    <h1>PostureMonitor</h1>
-    <p class="subtitle">Monitoraggio Posturale Intelligente</p>
-</header>
+        .value-card {
+            background: var(--bg-color);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
 
-<!-- MENU DI NAVIGAZIONE -->
-<div class="nav-tabs">
-    <button class="tab-btn active"
-        onclick="switchTab('dashboard', event)">Dashboard</button>
+        .value-card h3 {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
 
-    <button class="tab-btn"
-        onclick="switchTab('grafici', event)">Grafici</button>
+        .number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
 
-    <button class="tab-btn"
-        onclick="switchTab('storico', event)">Storico</button>
+        .table-container {
+            max-height: 350px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
 
-    <button class="tab-btn"
-        onclick="switchTab('ai', event)">Assistente AI</button>
-</div>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
 
-<!-- DASHBOARD -->
-<div id="dashboard" class="tab-content active">
+        th, td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
 
-    <div class="card">
+        th {
+            background: var(--bg-color);
+            color: var(--text-main);
+            position: sticky;
+            top: 0;
+        }
 
-        <h2>Stato Postura Attuale</h2>
+        .badge {
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
 
-        <div id="status" class="status-box">
-            In attesa...
-        </div>
+        .badge-corretta {
+            background: #dcfce7;
+            color: var(--success);
+        }
 
-        <p id="description" class="description">
-            Connessione in corso...
+        .badge-scorretta {
+            background: #fee2e2;
+            color: var(--danger);
+        }
+
+        .badge-osservazione {
+            background: #fef9c3;
+            color: var(--warning);
+        }
+
+        .ai-chat-box {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .ai-input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .ai-input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .ai-input:focus {
+            border-color: var(--primary);
+        }
+
+        .ai-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .notification-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .notification-btn:hover,
+        .ai-btn:hover {
+            opacity: 0.9;
+        }
+
+        .notification-status {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+
+        .ai-response {
+            background: var(--bg-color);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            min-height: 100px;
+            font-size: 0.95rem;
+        }
+
+        .connection-status {
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 20px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 250px;
+            width: 100%;
+        }
+
+        @media (max-width: 500px) {
+
+            .ai-input-group {
+                flex-direction: column;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+
+        <h1>PostureMonitor</h1>
+
+        <p class="subtitle">
+            Monitoraggio Posturale Intelligente
         </p>
 
-        <!-- SISTEMA NOTIFICHE -->
-        <div style="text-align: center;">
+    </header>
 
-            <button
-                id="notification-btn"
-                class="notification-btn"
-                onclick="attivaNotifiche()">
 
-                🔔 Attiva notifiche
+    <!-- NAVIGAZIONE -->
 
-            </button>
+    <div class="nav-tabs">
 
-            <p id="notification-status"
-                class="notification-status">
+        <button class="tab-btn active"
+                onclick="switchTab('dashboard', event)">
+            Dashboard
+        </button>
 
-                Notifiche disattivate
+        <button class="tab-btn"
+                onclick="switchTab('grafici', event)">
+            Grafici
+        </button>
 
-            </p>
+        <button class="tab-btn"
+                onclick="switchTab('storico', event)">
+            Storico
+        </button>
 
-        </div>
+        <button class="tab-btn"
+                onclick="switchTab('ai', event)">
+            Assistente AI
+        </button>
 
     </div>
 
-    <div class="card">
 
-        <h2>Angoli in Tempo Reale</h2>
+    <!-- DASHBOARD -->
 
-        <div class="values-grid">
+    <div id="dashboard" class="tab-content active">
 
-            <div class="value-card">
-                <h3>Pitch</h3>
-                <div id="pitch" class="number">--</div>
+        <div class="card">
+
+            <h2>Stato Postura Attuale</h2>
+
+            <div id="status" class="status-box">
+                In attesa...
             </div>
 
-            <div class="value-card">
-                <h3>Roll</h3>
-                <div id="roll" class="number">--</div>
-            </div>
-
-        </div>
-
-    </div>
-
-</div>
-
-<!-- GRAFICI -->
-<div id="grafici" class="tab-content">
-
-    <div class="card">
-
-        <h2>Andamento Pitch & Roll</h2>
-
-        <div class="chart-container">
-            <canvas id="postureChart"></canvas>
-        </div>
-
-    </div>
-
-</div>
-
-<!-- STORICO -->
-<div id="storico" class="tab-content">
-
-    <div class="card">
-
-        <h2>Ultime Misurazioni</h2>
-
-        <div class="table-container">
-
-            <table>
-
-                <thead>
-                    <tr>
-                        <th>Orario</th>
-                        <th>Pitch</th>
-                        <th>Roll</th>
-                        <th>Stato</th>
-                    </tr>
-                </thead>
-
-                <tbody id="storico-tbody">
-
-                    <tr>
-                        <td colspan="4"
-                            style="text-align: center; color: var(--text-muted);">
-
-                            Caricamento...
-
-                        </td>
-                    </tr>
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-    </div>
-
-</div>
-
-<!-- ASSISTENTE AI -->
-<div id="ai" class="tab-content">
-
-    <div class="card">
-
-        <h2>Interroga l'Assistente AI</h2>
-
-        <div class="ai-chat-box">
-
-            <p style="font-size: 0.9rem; color: var(--text-muted);">
-
-                Fai una domanda riguardo ai dati posturali correnti
-                o chiedi consigli ergonomici.
-
+            <p id="description" class="description">
+                Connessione in corso...
             </p>
 
-            <div class="ai-input-group">
+            <div style="text-align:center;">
 
-                <input
-                    type="text"
-                    id="ai-query"
-                    class="ai-input"
-                    placeholder="Es: La mia postura è corretta oggi?">
+                <button
+                    id="notification-btn"
+                    class="notification-btn"
+                    onclick="attivaNotifiche()">
 
-                <button class="ai-btn" onclick="chiediAI()">
-                    Chiedi
+                    🔔 Attiva notifiche
+
                 </button>
 
+                <p id="notification-status"
+                   class="notification-status">
+
+                    Notifiche disattivate
+
+                </p>
+
             </div>
 
-            <div id="ai-output" class="ai-response">
+        </div>
 
-                L'assistente è pronto a rispondere...
+
+        <div class="card">
+
+            <h2>Angoli in Tempo Reale</h2>
+
+            <div class="values-grid">
+
+                <div class="value-card">
+
+                    <h3>Pitch</h3>
+
+                    <div id="pitch" class="number">
+                        --
+                    </div>
+
+                </div>
+
+                <div class="value-card">
+
+                    <h3>Roll</h3>
+
+                    <div id="roll" class="number">
+                        --
+                    </div>
+
+                </div>
 
             </div>
 
@@ -468,192 +412,469 @@
 
     </div>
 
+
+    <!-- GRAFICI -->
+
+    <div id="grafici" class="tab-content">
+
+        <div class="card">
+
+            <h2>Andamento Pitch & Roll</h2>
+
+            <div class="chart-container">
+
+                <canvas id="postureChart"></canvas>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- STORICO -->
+
+    <div id="storico" class="tab-content">
+
+        <div class="card">
+
+            <h2>Ultime Misurazioni</h2>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Orario</th>
+                            <th>Pitch</th>
+                            <th>Roll</th>
+                            <th>Stato</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="storico-tbody">
+
+                        <tr>
+
+                            <td colspan="4"
+                                style="text-align:center;">
+
+                                Caricamento...
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ASSISTENTE AI -->
+
+    <div id="ai" class="tab-content">
+
+        <div class="card">
+
+            <h2>Interroga l'Assistente AI</h2>
+
+            <div class="ai-chat-box">
+
+                <p style="font-size:0.9rem;color:var(--text-muted);">
+
+                    Fai una domanda riguardo ai dati posturali
+                    correnti o chiedi consigli ergonomici.
+
+                </p>
+
+                <div class="ai-input-group">
+
+                    <input
+                        type="text"
+                        id="ai-query"
+                        class="ai-input"
+                        placeholder="Es: La mia postura è corretta oggi?">
+
+                    <button class="ai-btn" onclick="chiediAI()">
+                        Chiedi
+                    </button>
+
+                </div>
+
+                <div id="ai-output" class="ai-response">
+
+                    L'assistente è pronto a rispondere...
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div id="connection" class="connection-status">
+
+        Verifica connessione al server...
+
+    </div>
+
 </div>
 
-<div id="connection" class="connection-status">
-    Verifica connessione al server...
-</div>
 
-</div><script>
+<script>
 
-    let currentTab = 'dashboard';
+// ==================================================
+// 1. VARIABILI GLOBALI
+// ==================================================
 
-    // ======================================
-    // SISTEMA DI NOTIFICHE POSTURALI
-    // ======================================
+let currentTab = "dashboard";
 
-    let ultimaPosturaNotificata = null;
+let serviceWorkerRegistration = null;
 
-    // Attivazione notifiche
-    async function attivaNotifiche() {
+let postureChart = null;
 
-        const status = document.getElementById("notification-status");
-        const button = document.getElementById("notification-btn");
 
-        if (!("Notification" in window)) {
+// ==================================================
+// 2. CONVERSIONE CHIAVE VAPID
+// ==================================================
+
+function urlBase64ToUint8Array(base64String) {
+
+    const padding = "=".repeat(
+        (4 - base64String.length % 4) % 4
+    );
+
+    const base64 = (base64String + padding)
+        .replace(/-/g, "+")
+        .replace(/_/g, "/");
+
+    const rawData = window.atob(base64);
+
+    return Uint8Array.from(
+        [...rawData].map(c => c.charCodeAt(0))
+    );
+
+}
+
+
+// ==================================================
+// 3. REGISTRAZIONE SERVICE WORKER
+// ==================================================
+
+async function registraServiceWorker() {
+
+    if (!("serviceWorker" in navigator)) {
+        return false;
+    }
+
+    try {
+
+        serviceWorkerRegistration =
+            await navigator.serviceWorker.register(
+                "/service-worker.js"
+            );
+
+        await navigator.serviceWorker.ready;
+
+        return true;
+
+    } catch (error) {
+
+        console.error(
+            "Errore Service Worker:",
+            error
+        );
+
+        return false;
+
+    }
+
+}
+
+
+// ==================================================
+// 4. ATTIVAZIONE NOTIFICHE PUSH
+// ==================================================
+
+async function attivaNotifiche() {
+
+    const status =
+        document.getElementById("notification-status");
+
+    const button =
+        document.getElementById("notification-btn");
+
+    if (!("Notification" in window)) {
+
+        status.textContent =
+            "Il browser non supporta le notifiche.";
+
+        return;
+
+    }
+
+    if (!("PushManager" in window)) {
+
+        status.textContent =
+            "Il browser non supporta le notifiche push.";
+
+        return;
+
+    }
+
+    if (!window.isSecureContext) {
+
+        status.textContent =
+            "Le notifiche richiedono HTTPS.";
+
+        return;
+
+    }
+
+    try {
+
+        button.disabled = true;
+
+        status.textContent =
+            "Attivazione notifiche in corso...";
+
+        const permission =
+            await Notification.requestPermission();
+
+        if (permission !== "granted") {
 
             status.textContent =
-                "Il browser non supporta le notifiche.";
+                "Permesso notifiche negato.";
 
             return;
+
         }
 
-        if (Notification.permission === "granted") {
+        const registrato =
+            await registraServiceWorker();
 
-            status.textContent = "✅ Notifiche già attive!";
-            button.textContent = "🔔 Notifiche attive";
+        if (!registrato) {
 
-            return;
+            throw new Error(
+                "Registrazione Service Worker fallita"
+            );
+
         }
 
-        if (Notification.permission === "denied") {
+        const response =
+            await fetch("/api/vapid-public-key");
 
-            status.textContent =
-                "❌ Notifiche bloccate. Modifica i permessi del browser.";
+        if (!response.ok) {
 
-            return;
+            throw new Error(
+                "Impossibile recuperare la chiave VAPID"
+            );
+
         }
+
+        const data = await response.json();
+
+        if (!data.publicKey) {
+
+            throw new Error(
+                "Chiave pubblica non disponibile"
+            );
+
+        }
+
+        let subscription =
+            await serviceWorkerRegistration
+                .pushManager.getSubscription();
+
+        if (!subscription) {
+
+            subscription =
+                await serviceWorkerRegistration
+                    .pushManager.subscribe({
+
+                        userVisibleOnly: true,
+
+                        applicationServerKey:
+                            urlBase64ToUint8Array(
+                                data.publicKey
+                            )
+
+                    });
+
+        }
+
+        const result = await fetch(
+            "/api/subscribe",
+            {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(subscription)
+
+            }
+        );
+
+        if (!result.ok) {
+
+            throw new Error(
+                "Registrazione push non riuscita"
+            );
+
+        }
+
+        status.textContent =
+            "✅ Notifiche push attivate correttamente!";
+
+        button.textContent =
+            "🔔 Notifiche attive";
+
+        // Notifica locale di conferma
+
+        await serviceWorkerRegistration.showNotification(
+            "PostureMonitor",
+            {
+                body: "Le notifiche posturali sono attive!",
+                tag: "posture-activation"
+            }
+        );
+
+    } catch (error) {
+
+        console.error(error);
+
+        status.textContent =
+            "Errore durante l'attivazione delle notifiche.";
+
+    } finally {
+
+        button.disabled = false;
+
+    }
+
+}
+
+
+// ==================================================
+// 5. STATO NOTIFICHE
+// ==================================================
+
+async function aggiornaStatoNotifiche() {
+
+    if (!("Notification" in window)) {
+        return;
+    }
+
+    const status =
+        document.getElementById("notification-status");
+
+    const button =
+        document.getElementById("notification-btn");
+
+    if (Notification.permission === "denied") {
+
+        status.textContent =
+            "❌ Notifiche bloccate nelle impostazioni browser.";
+
+        return;
+
+    }
+
+    if (Notification.permission === "granted") {
 
         try {
 
-            const permission = await Notification.requestPermission();
+            await registraServiceWorker();
 
-            if (permission === "granted") {
+            const subscription =
+                await serviceWorkerRegistration
+                    .pushManager.getSubscription();
 
-                status.textContent = "✅ Notifiche attivate!";
-                button.textContent = "🔔 Notifiche attive";
+            if (subscription) {
 
-                new Notification("PostureMonitor", {
+                status.textContent =
+                    "✅ Notifiche push disponibili";
 
-                    body: "Le notifiche posturali sono state attivate correttamente!"
-
-                });
+                button.textContent =
+                    "🔔 Notifiche attive";
 
             } else {
 
-                status.textContent = "❌ Permesso notifiche negato.";
+                status.textContent =
+                    "Permesso concesso: completa l'attivazione.";
 
             }
 
         } catch (error) {
 
-            status.textContent =
-                "Errore durante l'attivazione delle notifiche.";
+            console.error(error);
 
         }
 
     }
 
+}
 
-    // Controllo automatico postura
-    function controllaNotifiche(postura, descrizione) {
 
-        if (!("Notification" in window)) return;
+// ==================================================
+// 6. CAMBIO TAB
+// ==================================================
 
-        if (
-            postura === "Scorretta" &&
-            ultimaPosturaNotificata !== "Scorretta"
-        ) {
+function switchTab(tabId, event) {
 
-            if (Notification.permission === "granted") {
+    document.querySelectorAll(".tab-content")
+        .forEach(el => el.classList.remove("active"));
 
-                const notifica = new Notification(
-                    "⚠️ Attenzione: postura scorretta!",
+    document.querySelectorAll(".tab-btn")
+        .forEach(el => el.classList.remove("active"));
 
-                    {
-                        body: descrizione ||
-                            "La tua postura non è corretta. Raddrizza la schiena e controlla la posizione delle spalle.",
+    document.getElementById(tabId)
+        .classList.add("active");
 
-                        tag: "postura-scorretta",
+    if (event && event.currentTarget) {
 
-                        requireInteraction: true
-                    }
-                );
-
-                notifica.onclick = function() {
-
-                    window.focus();
-                    notifica.close();
-
-                };
-
-            }
-
-        }
-
-        // Memorizza lo stato attuale
-        ultimaPosturaNotificata = postura;
+        event.currentTarget.classList.add("active");
 
     }
 
+    currentTab = tabId;
 
-    // Aggiorna lo stato del pulsante notifiche
-    function aggiornaStatoNotifiche() {
+    if (tabId === "grafici" || tabId === "storico") {
 
-        if (!("Notification" in window)) return;
-
-        const status =
-            document.getElementById("notification-status");
-
-        const button =
-            document.getElementById("notification-btn");
-
-        if (Notification.permission === "granted") {
-
-            status.textContent = "✅ Notifiche attive";
-            button.textContent = "🔔 Notifiche attive";
-
-        } else if (Notification.permission === "denied") {
-
-            status.textContent = "❌ Notifiche bloccate";
-
-        }
+        aggiornaStoricoEGrafici();
 
     }
 
-
-    // ======================================
-    // CAMBIO TAB
-    // ======================================
-
-    function switchTab(tabId, event) {
-
-        document.querySelectorAll('.tab-content')
-            .forEach(el => el.classList.remove('active'));
-
-        document.querySelectorAll('.tab-btn')
-            .forEach(el => el.classList.remove('active'));
-
-        document.getElementById(tabId).classList.add('active');
-
-        if (event && event.currentTarget) {
-
-            event.currentTarget.classList.add('active');
-
-        }
-
-        currentTab = tabId;
-
-        if (tabId === 'grafici' || tabId === 'storico') {
-
-            aggiornaStoricoEGrafici();
-
-        }
-
-    }
+}
 
 
-    // ======================================
-    // CONFIGURAZIONE CHART.JS
-    // ======================================
+// ==================================================
+// 7. CONFIGURAZIONE GRAFICO
+// ==================================================
 
-    const ctx = document
-        .getElementById('postureChart')
-        .getContext('2d');
+function inizializzaGrafico() {
 
-    const postureChart = new Chart(ctx, {
+    const ctx =
+        document.getElementById("postureChart")
+            .getContext("2d");
 
-        type: 'line',
+    postureChart = new Chart(ctx, {
+
+        type: "line",
 
         data: {
 
@@ -663,24 +884,36 @@
 
                 {
 
-                    label: 'Pitch (°)',
+                    label: "Pitch (°)",
+
                     data: [],
-                    borderColor: '#0284c7',
-                    backgroundColor: 'rgba(2, 132, 199, 0.05)',
+
+                    borderColor: "#0284c7",
+
+                    backgroundColor: "rgba(2,132,199,0.05)",
+
                     borderWidth: 2,
+
                     tension: 0.2,
+
                     fill: true
 
                 },
 
                 {
 
-                    label: 'Roll (°)',
+                    label: "Roll (°)",
+
                     data: [],
-                    borderColor: '#9333ea',
-                    backgroundColor: 'rgba(147, 51, 234, 0.05)',
+
+                    borderColor: "#9333ea",
+
+                    backgroundColor: "rgba(147,51,234,0.05)",
+
                     borderWidth: 2,
+
                     tension: 0.2,
+
                     fill: true
 
                 }
@@ -692,43 +925,15 @@
         options: {
 
             responsive: true,
+
             maintainAspectRatio: false,
 
             scales: {
 
                 x: {
 
-                    grid: {
-                        color: '#f1f5f9'
-                    },
-
                     ticks: {
-                        color: '#64748b',
                         maxTicksLimit: 6
-                    }
-
-                },
-
-                y: {
-
-                    grid: {
-                        color: '#f1f5f9'
-                    },
-
-                    ticks: {
-                        color: '#64748b'
-                    }
-
-                }
-
-            },
-
-            plugins: {
-
-                legend: {
-
-                    labels: {
-                        color: '#1e293b'
                     }
 
                 }
@@ -739,269 +944,295 @@
 
     });
 
-
-    // ======================================
-    // AGGIORNAMENTO STATO IN TEMPO REALE
-    // ======================================
-
-    async function aggiornaStato() {
-
-        try {
-
-            const resStato = await fetch("/api/stato");
-
-            if (!resStato.ok) throw new Error();
-
-            const datiStato = await resStato.json();
-
-            const statusEl =
-                document.getElementById("status");
-
-            statusEl.textContent =
-                datiStato.postura || "Sconosciuto";
+}
 
 
-            // Controllo notifiche automatico
-            controllaNotifiche(
-                datiStato.postura,
-                datiStato.descrizione
-            );
+// ==================================================
+// 8. AGGIORNAMENTO STATO TEMPO REALE
+// ==================================================
 
+async function aggiornaStato() {
 
-            // Colore stato
-            if (datiStato.postura === "Corretta") {
+    try {
 
-                statusEl.style.color = "var(--success)";
+        const response =
+            await fetch("/api/stato", {
+                cache: "no-store"
+            });
 
-            } else if (datiStato.postura === "Scorretta") {
+        if (!response.ok) {
+            throw new Error("Errore server");
+        }
 
-                statusEl.style.color = "var(--danger)";
+        const dati = await response.json();
 
-            } else if (datiStato.postura === "In osservazione") {
+        const statusEl =
+            document.getElementById("status");
 
-                statusEl.style.color = "var(--warning)";
+        statusEl.textContent =
+            dati.postura || "Sconosciuto";
 
-            } else {
+        if (dati.postura === "Corretta") {
 
-                statusEl.style.color = "var(--text-main)";
+            statusEl.style.color = "var(--success)";
 
-            }
+        } else if (dati.postura === "Scorretta") {
 
+            statusEl.style.color = "var(--danger)";
 
-            document.getElementById("description").textContent =
-                datiStato.descrizione || "";
+        } else if (dati.postura === "In osservazione") {
 
+            statusEl.style.color = "var(--warning)";
 
-            document.getElementById("pitch").textContent =
-                datiStato.pitch !== undefined
-                    ? Number(datiStato.pitch).toFixed(2) + "°"
+        } else {
+
+            statusEl.style.color = "var(--text-main)";
+
+        }
+
+        document.getElementById("description")
+            .textContent = dati.descrizione || "";
+
+        document.getElementById("pitch")
+            .textContent =
+                dati.pitch !== undefined && dati.pitch !== null
+                    ? Number(dati.pitch).toFixed(2) + "°"
                     : "--";
 
-
-            document.getElementById("roll").textContent =
-                datiStato.roll !== undefined
-                    ? Number(datiStato.roll).toFixed(2) + "°"
+        document.getElementById("roll")
+            .textContent =
+                dati.roll !== undefined && dati.roll !== null
+                    ? Number(dati.roll).toFixed(2) + "°"
                     : "--";
 
-
-            document.getElementById("connection").textContent =
+        document.getElementById("connection")
+            .textContent =
                 "Connesso al server (Aggiornamento in tempo reale)";
 
+    } catch (error) {
 
-        } catch (error) {
-
-            document.getElementById("connection").textContent =
+        document.getElementById("connection")
+            .textContent =
                 "Impossibile connettersi al server.";
-
-        }
 
     }
 
-
-    // ======================================
-    // AGGIORNAMENTO STORICO E GRAFICI
-    // ======================================
-
-    async function aggiornaStoricoEGrafici() {
-
-        try {
-
-            const resStorico = await fetch("/api/storico");
-
-            if (!resStorico.ok) throw new Error();
-
-            const storico = await resStorico.json();
-
-            if (Array.isArray(storico) && storico.length > 0) {
-
-                const storicoOrdinato = [...storico].reverse();
-
-                let tbodyContent = "";
+}
 
 
-                storico.slice(0, 20).forEach(item => {
+// ==================================================
+// 9. AGGIORNAMENTO STORICO E GRAFICI
+// ==================================================
 
-                    let timeStr = item.timestamp
-                        ? new Date(item.timestamp).toLocaleTimeString()
-                        : "--:--:--";
+async function aggiornaStoricoEGrafici() {
 
-                    let badgeClass = "badge-corretta";
+    try {
 
-                    if (item.postura === "Scorretta") {
+        const response =
+            await fetch("/api/storico", {
+                cache: "no-store"
+            });
 
-                        badgeClass = "badge-scorretta";
+        if (!response.ok) {
+            throw new Error("Errore storico");
+        }
 
-                    } else if (item.postura === "In osservazione") {
+        const storico = await response.json();
 
-                        badgeClass = "badge-osservazione";
+        if (!Array.isArray(storico)) {
+            return;
+        }
 
-                    }
+        if (storico.length === 0) {
 
+            document.getElementById("storico-tbody")
+                .innerHTML = `
+                    <tr>
+                        <td colspan="4" style="text-align:center">
+                            Nessuna misurazione disponibile.
+                        </td>
+                    </tr>
+                `;
 
-                    tbodyContent += `
+            return;
 
-                        <tr>
+        }
 
-                            <td>${timeStr}</td>
+        let tbodyContent = "";
 
-                            <td>
-                                ${item.pitch !== undefined
-                                    ? Number(item.pitch).toFixed(2) + '°'
-                                    : '--'}
-                            </td>
+        storico.slice(0, 20).forEach(item => {
 
-                            <td>
-                                ${item.roll !== undefined
-                                    ? Number(item.roll).toFixed(2) + '°'
-                                    : '--'}
-                            </td>
+            const timeStr = item.timestamp
+                ? new Date(item.timestamp).toLocaleTimeString()
+                : "--:--:--";
 
-                            <td>
-                                <span class="badge ${badgeClass}">
-                                    ${item.postura || 'N/D'}
-                                </span>
-                            </td>
+            let badgeClass = "badge-corretta";
 
-                        </tr>
+            if (item.stato === "Scorretta") {
 
-                    `;
+                badgeClass = "badge-scorretta";
 
-                });
+            } else if (item.stato === "In osservazione") {
 
-
-                document.getElementById("storico-tbody")
-                    .innerHTML = tbodyContent;
-
-
-                let labels = [];
-                let pitchData = [];
-                let rollData = [];
-
-
-                storicoOrdinato.forEach(item => {
-
-                    labels.push(
-
-                        item.timestamp
-                            ? new Date(item.timestamp).toLocaleTimeString()
-                            : ""
-
-                    );
-
-                    pitchData.push(item.pitch);
-                    rollData.push(item.roll);
-
-                });
-
-
-                postureChart.data.labels = labels;
-
-                postureChart.data.datasets[0].data = pitchData;
-
-                postureChart.data.datasets[1].data = rollData;
-
-                postureChart.update('none');
+                badgeClass = "badge-osservazione";
 
             }
 
-        } catch (error) {
+            const pitch = Number(item.pitch);
+            const roll = Number(item.roll);
 
-            console.error(
-                "Errore nel recupero dello storico:",
-                error
-            );
+            tbodyContent += `
+
+                <tr>
+
+                    <td>${timeStr}</td>
+
+                    <td>
+                        ${Number.isFinite(pitch)
+                            ? pitch.toFixed(2) + "°"
+                            : "--"}
+                    </td>
+
+                    <td>
+                        ${Number.isFinite(roll)
+                            ? roll.toFixed(2) + "°"
+                            : "--"}
+                    </td>
+
+                    <td>
+                        <span class="badge ${badgeClass}">
+                            ${item.stato || "N/D"}
+                        </span>
+                    </td>
+
+                </tr>
+
+            `;
+
+        });
+
+        document.getElementById("storico-tbody")
+            .innerHTML = tbodyContent;
+
+        if (postureChart) {
+
+            const ordinato = [...storico].reverse();
+
+            postureChart.data.labels =
+                ordinato.map(item => {
+
+                    return item.timestamp
+                        ? new Date(item.timestamp)
+                            .toLocaleTimeString()
+                        : "";
+
+                });
+
+            postureChart.data.datasets[0].data =
+                ordinato.map(item => item.pitch);
+
+            postureChart.data.datasets[1].data =
+                ordinato.map(item => item.roll);
+
+            postureChart.update("none");
 
         }
 
+    } catch (error) {
+
+        console.error(
+            "Errore recupero storico:",
+            error
+        );
+
     }
 
+}
 
-    // ======================================
-    // ASSISTENTE AI
-    // ======================================
 
-    function chiediAI() {
+// ==================================================
+// 10. ASSISTENTE AI
+// ==================================================
 
-        const input =
-            document.getElementById("ai-query").value;
+function chiediAI() {
 
-        const output =
-            document.getElementById("ai-output");
+    const input =
+        document.getElementById("ai-query");
 
-        if (!input.trim()) return;
+    const output =
+        document.getElementById("ai-output");
+
+    const domanda = input.value.trim();
+
+    if (!domanda) {
+        return;
+    }
+
+    output.textContent =
+        "Analisi in corso...";
+
+    setTimeout(() => {
 
         output.textContent =
-            "Analisi in corso da parte dell'assistente...";
+            "Assistente AI: la tua domanda è stata ricevuta: "
+            + domanda
+            + ". Controlla regolarmente la posizione delle spalle "
+            + "e mantieni una postura confortevole.";
+
+    }, 800);
+
+}
 
 
-        setTimeout(() => {
+// ==================================================
+// 11. INVIO DOMANDA CON ENTER
+// ==================================================
 
-            const domanda = document.createTextNode(
-                '"' + input + '"'
-            );
+document.getElementById("ai-query")
+    .addEventListener("keydown", function(event) {
 
-            output.textContent =
-                "Risposta AI: Analizzando i tuoi dati recenti, ti consiglio di fare attenzione alla posizione delle spalle. La domanda ricevuta è stata: ";
+        if (event.key === "Enter") {
 
-            output.appendChild(domanda);
-
-        }, 800);
-
-    }
-
-
-    // ======================================
-    // LOOP PRINCIPALI
-    // ======================================
-
-    // Stato aggiornato ogni 2 secondi
-    setInterval(aggiornaStato, 2000);
-
-
-    // Storico e grafici ogni 5 secondi
-    setInterval(() => {
-
-        if (
-            currentTab === 'grafici' ||
-            currentTab === 'storico'
-        ) {
-
-            aggiornaStoricoEGrafici();
+            chiediAI();
 
         }
 
-    }, 5000);
+    });
 
 
-    // ======================================
-    // PRIMO AVVIO
-    // ======================================
+// ==================================================
+// 12. LOOP PRINCIPALI
+// ==================================================
 
-    aggiornaStato();
+setInterval(aggiornaStato, 2000);
 
-    aggiornaStoricoEGrafici();
+setInterval(() => {
 
-    aggiornaStatoNotifiche();
+    if (
+        currentTab === "grafici" ||
+        currentTab === "storico"
+    ) {
 
-</script></body>
+        aggiornaStoricoEGrafici();
+
+    }
+
+}, 5000);
+
+
+// ==================================================
+// 13. PRIMO AVVIO
+// ==================================================
+
+inizializzaGrafico();
+
+aggiornaStato();
+
+aggiornaStoricoEGrafici();
+
+aggiornaStatoNotifiche();
+
+</script>
+
+</body>
 </html>
